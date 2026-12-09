@@ -62,6 +62,17 @@ The current FIFO prototype does not implement this multi-level design. Level-sel
 
 ## Building
 
+With Nix and flakes enabled, run `nix develop` from the repository root. While
+`flake.nix` and `flake.lock` are still untracked by Git, use `nix develop path:.`.
+The development shell pins Nixpkgs in `flake.lock` and provides Clang, CMake,
+Ninja, ccache, clangd, clang-format, and clang-tidy on x86-64 and AArch64 Linux.
+
+For automatic activation with direnv, put `use flake` in your local `.envrc`
+(`use flake path:.` while the flake files are untracked) and run `direnv allow`.
+The shell defaults to Ninja and ccache unless you set different values. Use a
+fresh build directory when switching toolchains because CMake caches the compiler
+and generator on the first configuration.
+
 Requirements: Linux, a C++20 compiler (Clang or GCC), and CMake 3.20 or newer.
 
 ```sh
@@ -77,8 +88,6 @@ target_link_libraries(your_target PRIVATE stratum::stratum)
 ```
 
 The target supplies the repository root as an include directory and requires C++20. Applications using the threaded scheduler should also link CMake's `Threads::Threads` target after `find_package(Threads REQUIRED)`.
-
-With direnv, run `direnv allow` to load `.envrc`. It selects Clang and Ninja and defaults the C and C++ compiler launchers to `ccache`, preserving existing launcher settings. These tools must be installed when using those defaults. Load the environment before the first CMake configuration; existing build directories retain their cached settings.
 
 ## Inspiration
 

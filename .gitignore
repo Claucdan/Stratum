@@ -44,6 +44,7 @@ rules.ninja
 gmon.out
 
 # Local IDE settings and language-server caches
+.*env/
 .idea/
 .vs/
 .cache/
