@@ -26,6 +26,10 @@ public:
   scheduler_task_t(std::coroutine_handle<> handle)
       : object_(handle.address()), func(details::coroutine_resume_task) {}
 
+  template<typename PROMISE>
+  scheduler_task_t(std::coroutine_handle<PROMISE> handle)
+      : scheduler_task_t(std::coroutine_handle<>{handle}) {}
+
   template<typename F>
     requires(!std::same_as<std::remove_cvref_t<F>, scheduler_task_t> && std::invocable<F&>)
   scheduler_task_t(F& callable)
