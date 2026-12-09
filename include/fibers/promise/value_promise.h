@@ -14,7 +14,7 @@ struct value_promise_t : base_promise_t {
 
   template<typename VALUE>
     requires std::constructible_from<T, VALUE&&>
-  void return_value(VALUE&& value) noexcept(std::is_nothrow_constructible_v<VALUE&&, T>) {
+  void return_value(VALUE&& value) noexcept(std::is_nothrow_constructible_v<T, VALUE&&>) {
     result_.template emplace<T>(std::forward<VALUE>(value));
   }
 
