@@ -62,13 +62,22 @@ The current FIFO prototype does not implement this multi-level design. Level-sel
 
 ## Building
 
-With Nix and flakes enabled, run `nix develop` from the repository root. While
-`flake.nix` and `flake.lock` are still untracked by Git, use `nix develop path:.`.
+With Nix and flakes enabled, run `nix develop` from the repository root.
 The development shell pins Nixpkgs in `flake.lock` and provides Clang, CMake,
 Ninja, ccache, clangd, clang-format, and clang-tidy on x86-64 and AArch64 Linux.
 
-For automatic activation with direnv, put `use flake` in your local `.envrc`
-(`use flake path:.` while the flake files are untracked) and run `direnv allow`.
+The shell exports variables from an optional `.env` in the repository root. Use
+dotenv assignments such as `CMAKE_CXX_COMPILER_LAUNCHER=ccache`. Git ignores this
+file.
+
+For automatic activation with direnv, put these lines in your local `.envrc`
+and run `direnv allow`. Direnv reloads the environment when `.env` changes.
+
+```bash
+watch_file .env
+use flake
+```
+
 The shell defaults to Ninja and ccache unless you set different values. Use a
 fresh build directory when switching toolchains because CMake caches the compiler
 and generator on the first configuration.

@@ -43,8 +43,11 @@ rules.ninja
 *.profdata
 gmon.out
 
-# Local IDE settings and language-server caches
+# Local development environment
+/.env
 .*env/
+
+# Local IDE settings and language-server caches
 .idea/
 .vs/
 .cache/
