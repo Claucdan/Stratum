@@ -41,6 +41,7 @@ public:
 
   ~mutex_t() {
     assert(waited_tasks_.load(std::memory_order_relaxed) == nullptr);
+    free(sentinel_);
   }
 
   awaiter_t lock() noexcept {
