@@ -84,12 +84,15 @@ and generator on the first configuration.
 
 Requirements: Linux, a C++20 compiler (Clang or GCC), and CMake 3.20 or newer.
 
+The standalone build enables the GoogleTest mutex suite by default. It builds GoogleTest from the existing local checkout at `third_party/googletest` and requires no network access. Configure with `-DBUILD_TESTING=OFF` for a library-only build.
+
 ```sh
 cmake -S . -B build
 cmake --build build
+ctest --test-dir build --output-on-failure
 ```
 
-The CMake target is an `INTERFACE` library, so these commands configure the project but do not compile the headers or run checks. To use Stratum from another CMake project:
+To use the Stratum `INTERFACE` target from another CMake project, add:
 
 ```cmake
 add_subdirectory(path/to/Stratum)
