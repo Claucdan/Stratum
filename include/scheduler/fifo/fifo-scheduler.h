@@ -1,9 +1,11 @@
 #pragma once
 
 #include "include/common/containers/unbounded-queue.h"
-#include "include/scheduler/schduler-constraints.h"
+#include "include/scheduler/scheduler-constraints.h"
+#include "include/scheduler/scheduler-config.h"
 #include "include/scheduler/scheduler-task.h"
 #include <atomic>
+#include <cassert>
 #include <chrono>
 #include <exception>
 #include <iostream>
@@ -29,24 +31,28 @@ public:
     }
   }
 
+  void configure(scheduler_config_t config) noexcept {
+    assert(config_.pin_workers == false);
+    config_ = std::move(config);
+  }
+
   void add_task(scheduler_task_t task) {
     queue_.push(task);
   }
 
-  void schedule(size_t threads_count, bool reuse_thread = true) {
-    if (threads_count == 0) {
+  void schedule() {
+    const auto workers_count = config_.workers_count;
+    const auto based_workers_count = config_.workers_count;
+    if (workers_count == 0) {
       throw std::runtime_error("invalid threads count");
     }
 
-    const size_t base_threads_count = threads_count - 1 * reuse_thread;
-    workers_.reserve(base_threads_count);
+    workers_.reserve(workers_count - 1);
     work_.store(true, std::memory_order_relaxed);
-    for (size_t i = 0; i < base_threads_count; ++i) {
+    for (size_t i = 0; i < based_workers_count; ++i) {
       workers_.emplace_back([this] { worker_loop(); });
     }
-    if (reuse_thread) {
-      worker_loop();
-    }
+    worker_loop();
   }
 
   void stop() {
@@ -71,6 +77,8 @@ private:
       }
     }
   }
+
+  scheduler_config_t config_;
 
   std::atomic_bool work_;
   std::vector<std::thread> workers_;

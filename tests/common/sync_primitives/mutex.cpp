@@ -25,7 +25,7 @@ void start(task_t<void>& task) {
 void run_ready_tasks() {
   auto stop = [] { g_scheduler.stop(); };
   g_scheduler.add_task(stop);
-  g_scheduler.schedule(1);
+  g_scheduler.schedule();
 }
 
 task_t<void> lock_and_release(mutex_t& mutex, uint32_t& acquisitions) {
@@ -168,7 +168,7 @@ TEST(mutex, concurrent_coroutine_waiters_resume_on_the_scheduler_thread) {
   }
   mutex.unlock();
 
-  std::jthread scheduler_worker{[] { g_scheduler.schedule(1); }};
+  std::jthread scheduler_worker{[] { g_scheduler.schedule(); }};
   scheduler_worker.join();
   for (auto& producer : producers) {
     producer.join();
