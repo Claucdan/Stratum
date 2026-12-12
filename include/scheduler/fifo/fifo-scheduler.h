@@ -1,16 +1,18 @@
 #pragma once
 
+#include "include/common/log.h"
 #include "include/common/containers/unbounded-queue.h"
 #include "include/scheduler/scheduler-constraints.h"
 #include "include/scheduler/scheduler-config.h"
 #include "include/scheduler/scheduler-task.h"
+
 #include <atomic>
 #include <cassert>
 #include <chrono>
 #include <exception>
-#include <iostream>
 #include <stdexcept>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace stratum::scheduler {
@@ -40,8 +42,13 @@ public:
     queue_.push(task);
   }
 
+  void add_io_task(scheduler_task_t task) {
+    io_queue_.push(task);
+  }
+
   void schedule() {
     const auto workers_count = config_.workers_count;
+    const auto io_workers_count = config_.io_workers_count;
     const auto based_workers_count = workers_count - 1;
     if (workers_count == 0) {
       throw std::runtime_error("invalid threads count");
@@ -50,9 +57,15 @@ public:
     workers_.reserve(based_workers_count);
     work_.store(true, std::memory_order_relaxed);
     for (size_t i = 0; i < based_workers_count; ++i) {
-      workers_.emplace_back([this] { worker_loop(); });
+      workers_.emplace_back([this] { worker_loop([this] { return queue_.pop(); }); });
     }
-    worker_loop();
+
+    io_workers_.reserve(io_workers_count);
+    for (size_t i = 0; i < io_workers_count; ++i) {
+      workers_.emplace_back([this] { worker_loop([this] { return io_queue_.pop(); }); });
+    }
+
+    worker_loop([this] { return queue_.pop(); });
   }
 
   void stop() {
@@ -62,9 +75,10 @@ public:
 private:
   static constexpr auto DEFAULT_THROTLE_TIME = std::chrono::nanoseconds(100);
 
-  void worker_loop() {
+  template<typename F>
+  void worker_loop(F&& get_task) {
     while (work_.load(std::memory_order_relaxed)) {
-      auto task = queue_.pop();
+      auto task = std::forward<F>(get_task)();
       if (!task) {
         std::this_thread::sleep_for(DEFAULT_THROTLE_TIME);
         continue;
@@ -72,17 +86,19 @@ private:
       try {
         task->execute();
       } catch (const std::exception& ex) {
-        std::cerr << "[SCHEDULER] some worker throw exception this msg: [" << ex.what() << "]";
-        work_.store(false, std::memory_order_relaxed);
+        slog_error("[SCHEDULER] some worker throw exception this msg: [{}]", ex.what());
       }
     }
   }
 
   scheduler_config_t config_;
-
   std::atomic_bool work_;
+
   std::vector<std::thread> workers_;
   common::unbounded_queue_t<scheduler_task_t> queue_;
+
+  std::vector<std::thread> io_workers_;
+  common::unbounded_queue_t<scheduler_task_t> io_queue_;
 };
 
 static_assert(scheduler_c<round_robing_scheduler_t>);
