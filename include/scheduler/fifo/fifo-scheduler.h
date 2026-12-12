@@ -42,12 +42,12 @@ public:
 
   void schedule() {
     const auto workers_count = config_.workers_count;
-    const auto based_workers_count = config_.workers_count;
+    const auto based_workers_count = workers_count - 1;
     if (workers_count == 0) {
       throw std::runtime_error("invalid threads count");
     }
 
-    workers_.reserve(workers_count - 1);
+    workers_.reserve(based_workers_count);
     work_.store(true, std::memory_order_relaxed);
     for (size_t i = 0; i < based_workers_count; ++i) {
       workers_.emplace_back([this] { worker_loop(); });
