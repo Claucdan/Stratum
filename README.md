@@ -92,6 +92,9 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+Run `./build/tests/stratum_smoke` to check coroutine results, mutex locking,
+scheduler dispatch, and optional logging from a single executable.
+
 To use the Stratum `INTERFACE` target from another CMake project, add:
 
 ```cmake
@@ -100,6 +103,35 @@ target_link_libraries(your_target PRIVATE stratum::stratum)
 ```
 
 The target supplies the repository root as an include directory and requires C++20. Applications using the threaded scheduler should also link CMake's `Threads::Threads` target after `find_package(Threads REQUIRED)`.
+
+spdlog support is off by default. To enable it, initialize the bundled submodule
+and configure with the CMake flag.
+
+```sh
+git submodule update --init third_party/spdlog
+cmake -S . -B build -DSTRATUM_ENABLE_SPDLOG=ON
+```
+
+You can also set `STRATUM_ENABLE_SPDLOG=ON` in the environment when configuring a
+fresh build directory. Use `-DSTRATUM_ENABLE_SPDLOG=OFF` to disable it in an
+existing build. The `stratum::stratum` target links spdlog when enabled and
+provides a `STRATUM_ENABLE_SPDLOG` compile definition (1 or 0).
+
+With logging enabled, the minimum compiled-in level is `TRACE` for `Debug`,
+`INFO` for `Release`, `DEBUG` for `RelWithDebInfo`, and `WARN` for
+`MinSizeRel`. The spdlog runtime level still controls which messages are emitted.
+
+Use `slog` with an spdlog severity such as `INFO`, `WARN`, or `ERROR`.
+When spdlog support is disabled, the macro expands to a no-op and skips
+evaluation of its arguments.
+
+```cpp
+#include "include/common/log.h"
+
+int main() {
+  slog(INFO, "Scheduler started");
+}
+```
 
 ## Inspiration
 
