@@ -14,6 +14,7 @@ find_package(Threads REQUIRED)
 
 add_executable(stratum_mutex_tests
     common/sync_primitives/mutex.cpp
+    "${PROJECT_SOURCE_DIR}/include/common/timers/timer.cpp"
     "${PROJECT_SOURCE_DIR}/include/scheduler/scheduler.cpp"
 )
 target_link_libraries(stratum_mutex_tests PRIVATE
