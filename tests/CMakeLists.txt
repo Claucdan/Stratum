@@ -23,5 +23,17 @@ target_link_libraries(stratum_mutex_tests PRIVATE
     Threads::Threads
 )
 
+add_executable(stratum_sleep_tests
+    common/timers/sleep.cpp
+    "${PROJECT_SOURCE_DIR}/include/common/timers/timer.cpp"
+    "${PROJECT_SOURCE_DIR}/include/scheduler/scheduler.cpp"
+)
+target_link_libraries(stratum_sleep_tests PRIVATE
+    stratum::stratum
+    GTest::gtest_main
+    Threads::Threads
+)
+
 include(GoogleTest)
 gtest_discover_tests(stratum_mutex_tests PROPERTIES TIMEOUT 10)
+gtest_discover_tests(stratum_sleep_tests PROPERTIES TIMEOUT 10)
